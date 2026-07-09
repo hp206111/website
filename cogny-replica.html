@@ -1,0 +1,1353 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cogny - AI Marketing on Autopilot</title>
+  <style>
+    :root {
+      --bg: #080908;
+      --panel: #101310;
+      --panel-2: #151a15;
+      --line: #293228;
+      --line-strong: #435041;
+      --text: #f3f4ec;
+      --muted: #aab1a1;
+      --soft: #747c6f;
+      --green: #a4ff6c;
+      --green-2: #58d35b;
+      --amber: #ffd166;
+      --cyan: #77d7ff;
+      --pink: #ff7fa6;
+      --cli-fuchsia: #ff7fa6;
+      --danger: #ff6961;
+      --shadow: 0 30px 80px rgba(0, 0, 0, .42);
+      --radius: 8px;
+      color-scheme: dark;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      scrollbar-width: thin;
+      scrollbar-color: #4a4343 transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background:
+        linear-gradient(rgba(164, 255, 108, .025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(164, 255, 108, .025) 1px, transparent 1px),
+        radial-gradient(circle at 48% 12%, rgba(164, 255, 108, .10), transparent 34rem),
+        var(--bg);
+      background-size: 42px 42px, 42px 42px, auto, auto;
+      color: var(--text);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .wrap {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid rgba(164, 255, 108, .16);
+      background: rgba(8, 9, 8, .84);
+      backdrop-filter: blur(14px);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 72px;
+      gap: 14px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 104px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .prompt {
+      color: var(--green);
+      font-weight: 900;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border: 1px solid var(--line-strong);
+      background: #111711;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.03);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      gap: clamp(10px, 1.55vw, 30px);
+      color: var(--muted);
+      font-size: clamp(12px, .95vw, 16px);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-left: auto;
+    }
+
+    .nav-link,
+    .nav-menu-trigger {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 38px;
+      color: var(--muted);
+      background: transparent;
+      border: 0;
+      letter-spacing: 0;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .nav-link::before,
+    .nav-menu-trigger::before {
+      content: "--";
+      color: var(--soft);
+    }
+
+    .nav-link:hover,
+    .nav-link.active,
+    .nav-menu:hover .nav-menu-trigger {
+      color: var(--text);
+    }
+
+    .nav-menu {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .nav-menu-panel {
+      position: absolute;
+      top: calc(100% + 10px);
+      left: 0;
+      z-index: 20;
+      display: grid;
+      gap: 4px;
+      width: max-content;
+      min-width: 210px;
+      padding: 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      background: rgba(20, 18, 18, .98);
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(-4px);
+      pointer-events: none;
+      transition: opacity .16s ease, transform .16s ease;
+    }
+
+    .nav-menu:hover .nav-menu-panel,
+    .nav-menu:focus-within .nav-menu-panel {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .nav-menu-panel a {
+      display: block;
+      padding: 10px 12px;
+      border-radius: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .nav-menu-panel a:hover {
+      color: var(--text);
+      background: rgba(255, 127, 166, .08);
+    }
+
+    .link-button,
+    .primary-button,
+    .ghost-button,
+    .icon-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      min-height: 40px;
+      border: 1px solid var(--line-strong);
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .link-button {
+      padding: 0 6px;
+      border-color: transparent;
+      color: var(--muted);
+      background: transparent;
+    }
+
+    .primary-button {
+      padding: 0 16px;
+      color: #071007;
+      background: var(--green);
+      border-color: var(--green);
+      font-weight: 800;
+    }
+
+    .nav-actions .primary-button {
+      min-height: 52px;
+      padding: 0 22px;
+      color: var(--text);
+      border-color: var(--muted);
+      background: transparent;
+    }
+
+    .ghost-button {
+      padding: 0 14px;
+      color: var(--text);
+      background: rgba(255,255,255,.02);
+    }
+
+    .icon-button {
+      display: none;
+      width: 42px;
+      color: var(--text);
+      background: var(--panel);
+    }
+
+    .menu-icon {
+      display: grid;
+      gap: 4px;
+      width: 18px;
+    }
+
+    .menu-icon span {
+      display: block;
+      height: 2px;
+      background: currentColor;
+    }
+
+    .link-button:hover,
+    .ghost-button:hover,
+    .icon-button:hover {
+      border-color: var(--green);
+      background: rgba(164, 255, 108, .08);
+    }
+
+    .primary-button:hover {
+      transform: translateY(-1px);
+      background: #c5ff9e;
+    }
+
+    .nav-actions .primary-button:hover {
+      color: #171515;
+      border-color: var(--pink);
+      background: var(--pink);
+    }
+
+    .hero {
+      min-height: calc(100svh - 72px);
+      display: grid;
+      align-items: center;
+      padding: 68px 0 42px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, .92fr) minmax(380px, 1.08fr);
+      gap: 32px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--green);
+      font-size: 13px;
+      margin-bottom: 22px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      background: var(--green);
+      box-shadow: 0 0 18px var(--green);
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      max-width: 790px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: clamp(3.2rem, 9vw, 8rem);
+      line-height: .86;
+      letter-spacing: 0;
+      text-wrap: balance;
+    }
+
+    .lead {
+      max-width: 610px;
+      margin-top: 26px;
+      color: var(--muted);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: clamp(1rem, 2vw, 1.3rem);
+      line-height: 1.55;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .price-note {
+      margin-top: 18px;
+      color: var(--soft);
+      font-size: 13px;
+    }
+
+    .terminal {
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(22, 28, 22, .96), rgba(10, 13, 10, .98));
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .terminal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 44px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      background: rgba(255,255,255,.02);
+    }
+
+    .lights {
+      display: inline-flex;
+      gap: 7px;
+    }
+
+    .lights span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--soft);
+    }
+
+    .lights span:nth-child(1) { background: var(--danger); }
+    .lights span:nth-child(2) { background: var(--amber); }
+    .lights span:nth-child(3) { background: var(--green-2); }
+
+    .terminal-body {
+      min-height: 435px;
+      padding: 24px;
+      color: #dcebd2;
+      font-size: clamp(.78rem, 1.4vw, .98rem);
+      line-height: 1.75;
+    }
+
+    .cmd {
+      color: var(--green);
+      margin-bottom: 12px;
+    }
+
+    .muted { color: var(--muted); }
+    .warn { color: var(--amber); }
+    .cyan { color: var(--cyan); }
+    .pink { color: var(--pink); }
+    .success { color: var(--green); }
+
+    .terminal-line {
+      min-height: 1.75em;
+    }
+
+    .caret::after {
+      content: "";
+      display: inline-block;
+      width: 9px;
+      height: 1.05em;
+      margin-left: 4px;
+      vertical-align: -.18em;
+      background: var(--green);
+      animation: blink 1s steps(2, start) infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    .logos {
+      padding: 18px 0 58px;
+    }
+
+    .logo-strip {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(90px, 1fr));
+      gap: 10px;
+      color: var(--soft);
+    }
+
+    .logo-item {
+      min-height: 64px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(164,255,108,.13);
+      background: rgba(255,255,255,.02);
+      border-radius: 6px;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    section {
+      padding: 76px 0;
+      border-top: 1px solid rgba(164,255,108,.10);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      font-size: clamp(1.5rem, 3vw, 2.6rem);
+      line-height: 1.05;
+      letter-spacing: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .section-kicker {
+      color: var(--cli-fuchsia);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+    }
+
+    .section-copy {
+      max-width: 500px;
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: 14px;
+    }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .step {
+      position: relative;
+      min-height: 210px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      overflow: hidden;
+    }
+
+    .step-number {
+      color: var(--green);
+      font-size: 13px;
+      margin-bottom: 72px;
+    }
+
+    .step h3 {
+      margin-bottom: 8px;
+      font-size: 1.2rem;
+    }
+
+    .step p {
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    .step::after {
+      content: attr(data-command);
+      position: absolute;
+      right: 18px;
+      top: 18px;
+      max-width: 56%;
+      color: rgba(164, 255, 108, .18);
+      font-size: 42px;
+      line-height: .9;
+      text-align: right;
+      font-weight: 900;
+      pointer-events: none;
+    }
+
+    .segmented {
+      display: inline-flex;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--panel);
+    }
+
+    .segmented button {
+      min-width: 88px;
+      min-height: 34px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 4px;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .segmented button.active {
+      color: #071007;
+      background: var(--green);
+      font-weight: 900;
+    }
+
+    .channel-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .channel {
+      min-height: 130px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.025);
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+    }
+
+    .channel:hover {
+      transform: translateY(-2px);
+      border-color: var(--green);
+      background: rgba(164, 255, 108, .06);
+    }
+
+    .channel-icon {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      margin-bottom: 18px;
+      border: 1px solid var(--line-strong);
+      border-radius: 7px;
+      color: var(--green);
+      background: #101810;
+      font-weight: 900;
+    }
+
+    .channel h3 {
+      margin-bottom: 7px;
+      font-size: .98rem;
+    }
+
+    .channel p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .status {
+      display: inline-flex;
+      margin-top: 12px;
+      color: var(--green);
+      font-size: 11px;
+    }
+
+    .status.soon {
+      color: var(--amber);
+    }
+
+    .capability-shell {
+      display: grid;
+      grid-template-columns: 1fr .65fr;
+      gap: 16px;
+    }
+
+    .list-panel,
+    .metric-panel,
+    .case-panel,
+    .blueprint-panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+    }
+
+    .list-panel {
+      padding: 10px;
+    }
+
+    .skill-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      min-height: 46px;
+      padding: 0 12px;
+      border-bottom: 1px solid rgba(164,255,108,.08);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .skill-row:last-child {
+      border-bottom: 0;
+    }
+
+    .skill-row strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 0 8px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      color: var(--green);
+      font-size: 11px;
+    }
+
+    .metric-panel {
+      padding: 22px;
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+
+    .metric {
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(164,255,108,.10);
+    }
+
+    .metric:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .metric-value {
+      display: block;
+      color: var(--green);
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      line-height: .95;
+      font-weight: 900;
+    }
+
+    .metric-label {
+      display: block;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .benchmark-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .benchmark {
+      min-height: 370px;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+    }
+
+    .benchmark.with {
+      border-color: rgba(164,255,108,.38);
+      background: linear-gradient(180deg, rgba(164,255,108,.07), rgba(255,255,255,.02));
+    }
+
+    .benchmark h3 {
+      color: var(--muted);
+      font-size: .92rem;
+      margin-bottom: 26px;
+    }
+
+    .benchmark strong {
+      display: block;
+      font-size: clamp(3.5rem, 9vw, 7rem);
+      line-height: .88;
+      letter-spacing: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .benchmark span {
+      display: block;
+      margin: 12px 0 28px;
+      color: var(--muted);
+    }
+
+    .check-list {
+      display: grid;
+      gap: 10px;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .check-list li::before {
+      content: ">";
+      color: var(--green);
+      margin-right: 10px;
+    }
+
+    .case-grid {
+      display: grid;
+      grid-template-columns: .85fr 1.15fr;
+      gap: 16px;
+    }
+
+    .case-panel {
+      padding: 24px;
+    }
+
+    .case-panel h3 {
+      font-size: clamp(1.7rem, 4vw, 3.2rem);
+      margin-bottom: 14px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .case-panel p {
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .case-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .stat {
+      min-height: 146px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.025);
+    }
+
+    .stat strong {
+      display: block;
+      color: var(--green);
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .cta {
+      padding-bottom: 44px;
+    }
+
+    .cta-box {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 24px;
+      min-height: 240px;
+      padding: 30px;
+      border: 1px solid rgba(164,255,108,.38);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(120deg, rgba(164,255,108,.10), transparent 42%),
+        var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .cta h2 {
+      max-width: 780px;
+      font-size: clamp(2rem, 6vw, 4.6rem);
+      line-height: .95;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .blueprint-panel {
+      padding: 24px;
+      margin-top: 16px;
+    }
+
+    .blueprint-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .blueprint-item {
+      padding: 16px;
+      border: 1px solid rgba(164,255,108,.12);
+      border-radius: 7px;
+      background: rgba(255,255,255,.02);
+    }
+
+    .blueprint-item strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .blueprint-item span {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    footer {
+      padding: 34px 0 46px;
+      border-top: 1px solid rgba(164,255,108,.10);
+      color: var(--soft);
+      font-size: 13px;
+    }
+
+    .footer-grid {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 980px) {
+      .nav-links {
+        display: none;
+      }
+
+      .icon-button {
+        display: inline-flex;
+      }
+
+      .hero-grid,
+      .capability-shell,
+      .case-grid,
+      .cta-box {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding-top: 44px;
+      }
+
+      .logo-strip,
+      .channel-grid,
+      .blueprint-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .section-head {
+        align-items: start;
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .wrap {
+        width: min(100% - 22px, 1180px);
+      }
+
+      .nav-actions .ghost-button,
+      .nav-actions .link-button {
+        display: none;
+      }
+
+      .nav-actions .icon-button {
+        display: none;
+      }
+
+      .hero-grid {
+        gap: 24px;
+      }
+
+      h1 {
+        font-size: clamp(3.1rem, 17vw, 5.2rem);
+      }
+
+      .terminal-body {
+        min-height: 390px;
+        padding: 18px;
+      }
+
+      .logos {
+        padding-bottom: 34px;
+      }
+
+      section {
+        padding: 54px 0;
+      }
+
+      .setup-grid,
+      .benchmark-grid,
+      .case-stats,
+      .channel-grid,
+      .blueprint-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .logo-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .step-number {
+        margin-bottom: 54px;
+      }
+
+      .segmented {
+        width: 100%;
+      }
+
+      .segmented button {
+        flex: 1;
+      }
+
+      .cta-box {
+        padding: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand route-link" href="/" data-route="/" data-target="top" aria-label="Cogny home">
+        <span class="brand-mark"><span class="prompt">&gt;</span></span>
+        <span>cogny</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a class="nav-link route-link" href="/how" data-route="/how" data-target="how">how it works</a>
+        <a class="nav-link route-link" href="/integrations" data-route="/integrations" data-target="integrations">integrations</a>
+        <a class="nav-link route-link" href="/cli" data-route="/cli" data-target="cli">cli</a>
+        <a class="nav-link route-link" href="/pricing" data-route="/pricing" data-target="pricing">pricing</a>
+        <a class="nav-link route-link" href="/blog" data-route="/blog" data-target="blog">blog</a>
+        <div class="nav-menu">
+          <button class="nav-menu-trigger" type="button">tier v</button>
+          <div class="nav-menu-panel">
+            <a class="route-link" href="/pricing" data-route="/pricing" data-target="pricing">solo tier</a>
+            <a class="route-link" href="/pricing" data-route="/pricing" data-target="pricing">cloud tier</a>
+            <a class="route-link" href="/pricing" data-route="/pricing" data-target="pricing">enterprise</a>
+          </div>
+        </div>
+        <div class="nav-menu">
+          <button class="nav-menu-trigger" type="button">solutions v</button>
+          <div class="nav-menu-panel">
+            <a class="route-link" href="/how" data-route="/how" data-target="how">marketing teams</a>
+            <a class="route-link" href="/integrations" data-route="/integrations" data-target="integrations">seo operators</a>
+            <a class="route-link" href="/cli" data-route="/cli" data-target="cli">ai workflows</a>
+          </div>
+        </div>
+        <div class="nav-menu">
+          <button class="nav-menu-trigger" type="button">resources v</button>
+          <div class="nav-menu-panel">
+            <a class="route-link" href="/blog" data-route="/blog" data-target="blog">blog</a>
+            <a class="route-link" href="/cli" data-route="/cli" data-target="cli">docs</a>
+            <a class="route-link" href="/integrations" data-route="/integrations" data-target="integrations">integrations</a>
+          </div>
+        </div>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="link-button route-link" href="/signin" data-route="/signin" data-target="pricing">sign in</a>
+        <a class="primary-button route-link" href="/get-started" data-route="/get-started" data-target="pricing">get started -></a>
+        <button class="icon-button" type="button" aria-label="Open menu"><span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow">AI marketing operating system</div>
+          <h1>An unfair advantage.</h1>
+          <p class="lead">Every marketing channel connected, analyzed, and automated by AI. Built for solo operators who move fast and teams that need shared context.</p>
+          <div class="hero-actions" aria-label="Hero actions">
+            <a class="primary-button route-link" href="/get-started" data-route="/get-started" data-target="pricing">start free trial</a>
+            <a class="ghost-button route-link" href="/pricing" data-route="/pricing" data-target="pricing">book a meeting -></a>
+          </div>
+          <p class="price-note">From $9/mo - running in 5 min - skills available on GitHub</p>
+        </div>
+
+        <div class="terminal" aria-label="Cogny command line demo">
+          <div class="terminal-top">
+            <span class="lights" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span>claude + cogny mcp</span>
+          </div>
+          <div class="terminal-body" id="terminal">
+            <div class="cmd">&gt; cogny audit --channel=search-console</div>
+            <div class="terminal-line muted">connecting search-console...</div>
+            <div class="terminal-line muted">analyzing 2,847 queries across 30 days</div>
+            <br>
+            <div class="terminal-line success">FINDINGS</div>
+            <div class="terminal-line warn">! 12 pages ranking 4-10 with low CTR</div>
+            <div class="terminal-line warn">! "landing-page-seo" pos 4.2, CTR only 1.8%</div>
+            <div class="terminal-line cyan">^ estimated impact +40% CTR after metadata refresh</div>
+            <br>
+            <div class="terminal-line success">PROPOSED ACTION</div>
+            <div class="terminal-line">Rewrite meta descriptions for the top 20 underperforming pages</div>
+            <div class="terminal-line pink">? Execute this action? [y/n]</div>
+            <br>
+            <div class="terminal-line muted" id="live-line">waiting for approval</div>
+            <div class="terminal-line caret success">review-ready changes prepared</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="logos">
+      <div class="wrap">
+        <p class="section-kicker">Trusted by teams at</p>
+        <div class="logo-strip" aria-label="Example customer logos">
+          <span class="logo-item">ALERIS</span>
+          <span class="logo-item">UC</span>
+          <span class="logo-item">ALLABOLAG</span>
+          <span class="logo-item">LOVABLE</span>
+          <span class="logo-item">HALEBOP</span>
+          <span class="logo-item">ELEXIR</span>
+          <span class="logo-item">WWF</span>
+        </div>
+      </div>
+    </div>
+
+    <section id="how">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">&gt; cogny --quickstart</p>
+            <h2 class="section-title">Setup in three commands.</h2>
+          </div>
+          <p class="section-copy">The homepage works because it translates a complex marketing platform into a familiar developer workflow: connect data, ask questions, schedule the machine.</p>
+        </div>
+        <div class="setup-grid">
+          <article class="step" data-command="01">
+            <div class="step-number">01</div>
+            <h3>Connect</h3>
+            <p>OAuth your channels and let Cogny map accounts, campaigns, pages, audiences, and historical performance.</p>
+          </article>
+          <article class="step" data-command="02">
+            <div class="step-number">02</div>
+            <h3>Prompt</h3>
+            <p>Ask plain-language questions across SEO, analytics, ads, email, and customer data from one workspace.</p>
+          </article>
+          <article class="step" data-command="03">
+            <div class="step-number">03</div>
+            <h3>Automate</h3>
+            <p>Turn useful prompts into scheduled skills that monitor, recommend, open tickets, and validate results.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="integrations">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">&gt; cogny --list-channels</p>
+            <h2 class="section-title">All channels. One prompt.</h2>
+          </div>
+          <div class="segmented" aria-label="Filter channels">
+            <button class="active" type="button" data-filter="all">all</button>
+            <button type="button" data-filter="seo">seo</button>
+            <button type="button" data-filter="ads">ads</button>
+            <button type="button" data-filter="crm">crm</button>
+          </div>
+        </div>
+
+        <div class="channel-grid" id="channelGrid">
+          <article class="channel" data-type="seo"><div class="channel-icon">G</div><h3>Search Console</h3><p>SEO queries, rankings, pages, and click-through opportunities.</p><span class="status">live</span></article>
+          <article class="channel" data-type="seo"><div class="channel-icon">B</div><h3>Bing Webmaster</h3><p>AI citation tracking and search visibility signals.</p><span class="status">live</span></article>
+          <article class="channel" data-type="ads"><div class="channel-icon">A</div><h3>Google Ads</h3><p>Search, display, shopping, and performance campaign data.</p><span class="status">live</span></article>
+          <article class="channel" data-type="ads"><div class="channel-icon">in</div><h3>LinkedIn Ads</h3><p>B2B audiences, lead forms, campaign spend, and conversion quality.</p><span class="status">live</span></article>
+          <article class="channel" data-type="ads"><div class="channel-icon">R</div><h3>Reddit Ads</h3><p>Subreddit targeting, creative performance, and community fit.</p><span class="status">live</span></article>
+          <article class="channel" data-type="ads"><div class="channel-icon">M</div><h3>Meta Ads</h3><p>Facebook and Instagram campaign performance and budget pacing.</p><span class="status">live</span></article>
+          <article class="channel" data-type="crm"><div class="channel-icon">H</div><h3>HubSpot</h3><p>CRM records, lifecycle stages, campaigns, and email engagement.</p><span class="status">live</span></article>
+          <article class="channel" data-type="crm"><div class="channel-icon">K</div><h3>Klaviyo</h3><p>Ecommerce email, SMS flows, segments, and revenue attribution.</p><span class="status">live</span></article>
+          <article class="channel" data-type="seo"><div class="channel-icon">P</div><h3>Plausible</h3><p>Privacy-first web analytics with visitor and conversion signals.</p><span class="status">live</span></article>
+          <article class="channel" data-type="crm"><div class="channel-icon">MC</div><h3>Mailchimp</h3><p>Audience health, newsletter performance, and campaign lift.</p><span class="status">live</span></article>
+          <article class="channel" data-type="ads"><div class="channel-icon">TT</div><h3>TikTok Ads</h3><p>Short-form ad performance, audience cohorts, and creative fatigue.</p><span class="status">live</span></article>
+          <article class="channel" data-type="ads"><div class="channel-icon">X</div><h3>X Ads</h3><p>Social campaign insights and paid distribution workflows.</p><span class="status soon">coming soon</span></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="cli">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">&gt; cogny --capabilities</p>
+            <h2 class="section-title">Skills that turn analysis into action.</h2>
+          </div>
+          <p class="section-copy">The best replication strategy is density: terse rows, direct labels, many real capability names, and a few high-contrast numbers for proof.</p>
+        </div>
+
+        <div class="capability-shell">
+          <div class="list-panel">
+            <div class="skill-row"><strong>SEO audit</strong><span class="chip">Search Console</span></div>
+            <div class="skill-row"><strong>Keyword monitoring</strong><span class="chip">Search Console</span></div>
+            <div class="skill-row"><strong>Landing page analysis</strong><span class="chip">Search Console</span></div>
+            <div class="skill-row"><strong>CTR optimization</strong><span class="chip">Search Console</span></div>
+            <div class="skill-row"><strong>Search intent mapping</strong><span class="chip">SEO</span></div>
+            <div class="skill-row"><strong>GEO optimization</strong><span class="chip">Bing</span></div>
+            <div class="skill-row"><strong>LinkedIn campaign audit</strong><span class="chip">Ads</span></div>
+            <div class="skill-row"><strong>Competitor intel</strong><span class="chip">All channels</span></div>
+            <div class="skill-row"><strong>Structured data audit</strong><span class="chip">All channels</span></div>
+          </div>
+          <aside class="metric-panel" aria-label="Capability summary">
+            <div class="metric"><span class="metric-value">16</span><span class="metric-label">ready-to-run marketing skills</span></div>
+            <div class="metric"><span class="metric-value">3+</span><span class="metric-label">core channel groups in the first workspace</span></div>
+            <div class="metric"><span class="metric-value">24/7</span><span class="metric-label">scheduled monitoring across connected tools</span></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="blog">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">&gt; cogny --benchmark</p>
+            <h2 class="section-title">Experiment velocity becomes the product.</h2>
+          </div>
+        </div>
+
+        <div class="benchmark-grid">
+          <article class="benchmark">
+            <h3>Traditional workflow</h3>
+            <strong>6-12</strong>
+            <span>weeks per experiment</span>
+            <ul class="check-list">
+              <li>Analyst queue</li>
+              <li>Decision meeting</li>
+              <li>Agency turnaround</li>
+              <li>Manual tracking</li>
+            </ul>
+          </article>
+          <article class="benchmark with">
+            <h3>With Cogny</h3>
+            <strong>1-6</strong>
+            <span>hours per experiment</span>
+            <ul class="check-list">
+              <li>Auto-monitoring</li>
+              <li>AI-generated tickets</li>
+              <li>Code execution against your data</li>
+              <li>Tracked outcomes on every deploy</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="case-grid">
+          <article class="case-panel">
+            <p class="section-kicker">&gt; cogny --results</p>
+            <h3>Proven impact</h3>
+            <p>Data-driven insights powered a high-speed migration, improving organic clicks, page quality, and AI citation visibility in a matter of weeks.</p>
+            <div class="hero-actions">
+              <a class="ghost-button route-link" href="/blog" data-route="/blog" data-target="blog">read full case -></a>
+            </div>
+          </article>
+
+          <div class="case-stats">
+            <div class="stat"><strong>+271%</strong><span>More organic clicks within 3 weeks</span></div>
+            <div class="stat"><strong>2x</strong><span>Click-through rate improvement</span></div>
+            <div class="stat"><strong>+60%</strong><span>Search visibility and impressions</span></div>
+            <div class="stat"><strong>+154%</strong><span>AI citation mentions from answer engines</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="cta">
+      <div class="wrap">
+        <div class="cta-box">
+          <div>
+            <p class="section-kicker">&gt; get started</p>
+            <h2>Channels. Skills. Schedules. One prompt.</h2>
+          </div>
+          <div class="hero-actions">
+            <a class="primary-button route-link" href="/get-started" data-route="/get-started" data-target="pricing">create account</a>
+            <a class="ghost-button route-link" href="/pricing" data-route="/pricing" data-target="pricing">pricing -></a>
+          </div>
+        </div>
+
+        <div class="blueprint-panel" id="blueprint">
+          <p class="section-kicker">&gt; replication blueprint</p>
+          <h2 class="section-title">Ideas to recreate this site closely.</h2>
+          <div class="blueprint-grid">
+            <div class="blueprint-item"><strong>Lean into CLI language</strong><span>Use command headings, prompt arrows, short lowercase nav labels, and terminal panels to make the product feel technical and fast.</span></div>
+            <div class="blueprint-item"><strong>Keep the palette restrained</strong><span>Use near-black surfaces, thin green borders, muted grey text, and one bright accent for actions, status, and proof.</span></div>
+            <div class="blueprint-item"><strong>Show data density</strong><span>Replace marketing fluff with channel lists, skill rows, benchmark stats, and terse case-study numbers users can scan.</span></div>
+            <div class="blueprint-item"><strong>Animate the system</strong><span>Add a typing terminal, hover feedback on integrations, sticky nav, and segmented filters so the page feels alive but not flashy.</span></div>
+            <div class="blueprint-item"><strong>Use product-shaped visuals</strong><span>Terminal windows, command cards, and status chips sell the SaaS experience better than generic abstract illustrations.</span></div>
+            <div class="blueprint-item"><strong>Make mobile dense</strong><span>Stack sections cleanly, keep cards compact, preserve button hit targets, and avoid hero text colliding with terminal content.</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="teams">
+    <div class="wrap footer-grid">
+      <span>cogny (c) 2026 Cogny AB - Stockholm</span>
+      <span>resources - docs - guides - pricing - privacy - terms</span>
+    </div>
+  </footer>
+
+  <script>
+    const liveLine = document.querySelector("#live-line");
+    const messages = [
+      "rewriting 20 meta descriptions...",
+      "opening review branch...",
+      "validating schema and canonical tags...",
+      "review-ready changes prepared"
+    ];
+    let messageIndex = 0;
+
+    window.setInterval(() => {
+      messageIndex = (messageIndex + 1) % messages.length;
+      liveLine.textContent = messages[messageIndex];
+    }, 1800);
+
+    const filterButtons = document.querySelectorAll("[data-filter]");
+    const channels = document.querySelectorAll(".channel");
+    const routeLinks = document.querySelectorAll(".route-link[data-route]");
+    const routeMap = {
+      "/": "top",
+      "/how": "how",
+      "/integrations": "integrations",
+      "/cli": "cli",
+      "/pricing": "pricing",
+      "/blog": "blog",
+      "/signin": "pricing",
+      "/get-started": "pricing"
+    };
+
+    function currentRoute() {
+      if (window.location.protocol === "file:") {
+        return window.location.hash.replace("#", "") || "top";
+      }
+
+      return window.location.pathname.replace(/\/$/, "") || "/";
+    }
+
+    function setActiveRoute(route) {
+      const normalizedRoute = route === "top" ? "/" : route;
+      routeLinks.forEach((link) => {
+        link.classList.toggle("active", link.dataset.route === normalizedRoute);
+      });
+    }
+
+    function scrollToTarget(targetId, smooth = true) {
+      const target = document.getElementById(targetId);
+
+      if (!target) {
+        return;
+      }
+
+      target.scrollIntoView({
+        behavior: smooth ? "smooth" : "auto",
+        block: "start"
+      });
+    }
+
+    function goToRoute(route, targetId, smooth = true) {
+      const target = targetId || routeMap[route] || "top";
+
+      if (window.location.protocol === "file:") {
+        window.location.hash = target;
+      } else if (window.location.pathname !== route) {
+        window.history.pushState({ route, target }, "", route);
+      }
+
+      setActiveRoute(route);
+      scrollToTarget(target, smooth);
+    }
+
+    filterButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const filter = button.dataset.filter;
+        filterButtons.forEach((item) => item.classList.toggle("active", item === button));
+        channels.forEach((channel) => {
+          const show = filter === "all" || channel.dataset.type === filter;
+          channel.style.display = show ? "" : "none";
+        });
+      });
+    });
+
+    routeLinks.forEach((link) => {
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        goToRoute(link.dataset.route, link.dataset.target);
+      });
+    });
+
+    window.addEventListener("popstate", () => {
+      const route = currentRoute();
+      const target = routeMap[route] || route;
+      setActiveRoute(route);
+      scrollToTarget(target, false);
+    });
+
+    window.addEventListener("load", () => {
+      const route = currentRoute();
+      const target = routeMap[route] || route;
+      setActiveRoute(route);
+      scrollToTarget(target, false);
+    });
+  </script>
+</body>
+</html>
